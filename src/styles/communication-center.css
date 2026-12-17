@@ -129,3 +129,12 @@
 .avelixa-comms section form textarea::placeholder {
   color: var(--comm-muted) !important;
 }
+
+/* Full NexaTalk-style emoji picker and composer controls */
+.avelixa-comms section form { gap: .4rem !important; }
+.avelixa-comms section form > button[type="button"] { background: transparent !important; color: #667781 !important; border-radius: 999px !important; padding: .55rem !important; }
+.avelixa-comms section form > button[type="button"]:hover { background: #e9edef !important; }
+.avelixa-comms section form textarea { background: #fff !important; border: 1px solid #e3e7e9 !important; border-radius: 1.4rem !important; min-height: 42px !important; max-height: 160px !important; }
+.avelixa-comms emoji-picker { display: block; max-width: 100%; }
+.avelixa-comms section form > button[type="submit"] { flex: 0 0 auto; }
+@media (max-width: 480px) { .avelixa-comms section form { gap: .25rem !important; padding: .55rem !important; } .avelixa-comms section form > button[type="button"] { padding: .45rem !important; } }
