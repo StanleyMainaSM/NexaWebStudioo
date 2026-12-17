@@ -106,3 +106,26 @@
   .avelixa-comms > div { height: calc(100dvh - 10rem) !important; min-height: 560px !important; }
   .avelixa-comms aside { width: 100% !important; }
 }
+
+
+/* NexaTalk-style multiline message composer */
+.avelixa-comms section form {
+  align-items: flex-end !important;
+}
+.avelixa-comms section form textarea {
+  display: block;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 160px;
+  resize: none;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.25rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  color: var(--comm-text) !important;
+}
+.avelixa-comms section form textarea::placeholder {
+  color: var(--comm-muted) !important;
+}
