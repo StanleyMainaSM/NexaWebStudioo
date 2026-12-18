@@ -277,30 +277,34 @@ export default function Quotations() {
       <article id="avelixa-quote-print" className="avelixa-quotation-sheet mx-auto w-full max-w-[794px] bg-white p-3 text-slate-900 shadow-xl sm:p-5">
         <div className="quotation-frame">
           <header className="quotation-company-head">
-            <img src="/logo.avif" alt="Avelixa logo" className="quotation-logo" />
-            <div className="quotation-company-copy">
-              <div className="quotation-company-name">AVELIXA</div>
-              <div className="quotation-company-subtitle">WEBSITE &amp; DIGITAL SOLUTIONS</div>
-              <div className="quotation-company-contact">
-                {[issuerForPrint.address, issuerForPrint.phone, issuerForPrint.email, issuerForPrint.website].filter(Boolean).join('  ·  ')}
+            <div className="quotation-brand">
+              <img src="/logo.avif" alt="Avelixa logo" className="quotation-logo" />
+              <div className="quotation-brand-copy">
+                <div className="quotation-company-name">Avelixa</div>
+                <div className="quotation-company-subtitle">Websites&nbsp; - &nbsp;Software&nbsp; - &nbsp;Systems</div>
               </div>
-              {(issuerForPrint.registrationNumber || issuerForPrint.kraPin) && <div className="quotation-company-contact">{[issuerForPrint.registrationNumber && 'Reg. No: ' + issuerForPrint.registrationNumber, issuerForPrint.kraPin && 'KRA PIN: ' + issuerForPrint.kraPin].filter(Boolean).join('  ·  ')}</div>}
+            </div>
+            <div className="quotation-head-right">
+              <strong>QUOTATION</strong>
+              <span>{issuerForPrint.address || 'Nairobi, Kenya'}</span>
+              {issuerForPrint.phone && <span>Tel: {issuerForPrint.phone}</span>}
+              {issuerForPrint.website && <span>{String(issuerForPrint.website).replace('https://','').replace('http://','')}</span>}
+              {issuerForPrint.email && <span>{issuerForPrint.email}</span>}
             </div>
           </header>
-          <div className="quotation-title-bar">QUOTATION FORM</div>
           <div className="quotation-meta-grid">
             <div className="quotation-client-box">
-              <div><b>TO:</b><span>{activeQuote.client_name || 'CLIENT'}</span></div>
-              <div><b>ATTN:</b><span>{activeQuote.client_contact_name || '—'}</span></div>
+              <div><b>Client:</b><span>{activeQuote.client_name || 'CLIENT'}</span></div>
+              <div><b>Attn:</b><span>{activeQuote.client_contact_name || '—'}</span></div>
             </div>
             <div className="quotation-number-box">
-              <div><b>Quotation No.:</b><span>{activeQuote.quote_number}</span></div>
+              <div><b>No:</b><span>{activeQuote.quote_number}</span></div>
               <div><b>Date:</b><span>{dateLabel(activeQuote.created_at)}</span></div>
             </div>
           </div>
           <table className="quotation-items-table">
             <colgroup><col style={{width:'6%'}}/><col style={{width:'9%'}}/><col style={{width:'51%'}}/><col style={{width:'17%'}}/><col style={{width:'17%'}}/></colgroup>
-            <thead><tr><th>No.</th><th>QTY</th><th>PRODUCT DESCRIPTION</th><th>UNIT COST (KSH)</th><th>TOTAL COST (KSH)</th></tr></thead>
+            <thead><tr><th>No.</th><th>QTY</th><th>PRODUCT DESCRIPTION</th><th>UNIT COST</th><th>TOTAL</th></tr></thead>
             <tbody>
               {lineItems.map((item,i)=><tr key={i}><td className="text-center">{i+1}.</td><td className="text-center">{item.quantity}</td><td>{item.description}</td><td className="text-right">{Number(item.unit_price).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td className="text-right">{(Number(item.quantity)*Number(item.unit_price)).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>)}
               {Array.from({length:Math.max(0,5-lineItems.length)},(_,i)=><tr className="quotation-empty-row" key={'blank-'+i}><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>)}
@@ -326,7 +330,7 @@ export default function Quotations() {
               {issuerForPrint.stampDataUrl && <img src={issuerForPrint.stampDataUrl} alt="Company stamp" className="quotation-stamp" />}
             </section>
           </div>
-          <footer className="quotation-footer">{issuerForPrint.website || 'AVELIXA'}{issuerForPrint.email ? '  |  ' + issuerForPrint.email : ''}{issuerForPrint.phone ? '  |  ' + issuerForPrint.phone : ''}</footer>
+          <footer className="quotation-footer">Thank you for choosing Avelixa</footer>
         </div>
       </article>
     </section>}
