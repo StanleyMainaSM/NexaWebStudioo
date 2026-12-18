@@ -4,13 +4,30 @@ import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
 
 type LineItem = { description: string; quantity: number; unit_price: number; billing_type: string };
-type Issuer = { legalName: string; email: string; phone: string; address: string; website: string; registrationNumber: string; kraPin: string; signatoryName: string; signatoryTitle: string; signatureDataUrl: string; defaultPaymentTerms: string; defaultTerms: string; validityDays: number };
+type Issuer = { legalName: string; email: string; phone: string; address: string; website: string; registrationNumber: string; kraPin: string; signatoryName: string; signatoryTitle: string; signatureDataUrl: string; stampDataUrl: string; defaultPaymentTerms: string; defaultTerms: string; validityDays: number };
 type Quote = { id: string; quote_number: string; client_name: string | null; client_contact_name: string | null; client_email: string | null; client_phone: string | null; title: string; description: string | null; project_timeline: string | null; payment_terms: string | null; terms_and_conditions: string | null; subtotal: number; discount_amount: number; total_amount: number; currency: string; status: string; valid_until: string | null; created_at: string; issuer_snapshot: Record<string, unknown> };
 const PROFILE_KEY = 'quotation_company_profile';
-const emptyIssuer: Issuer = { legalName: '', email: '', phone: '', address: '', website: 'https://avelixa.co.ke', registrationNumber: '', kraPin: '', signatoryName: '', signatoryTitle: '', signatureDataUrl: '', defaultPaymentTerms: '', defaultTerms: '', validityDays: 14 };
+const emptyIssuer: Issuer = { legalName: '', email: '', phone: '', address: '', website: 'https://avelixa.co.ke', registrationNumber: '', kraPin: '', signatoryName: '', signatoryTitle: '', signatureDataUrl: '', stampDataUrl: '', defaultPaymentTerms: '', defaultTerms: '', validityDays: 14 };
 const emptyItem = (): LineItem => ({ description: '', quantity: 1, unit_price: 0, billing_type: 'one_time' });
 const money = (n: number | string | null | undefined) => 'KSh ' + Number(n || 0).toLocaleString('en-KE', { maximumFractionDigits: 2 });
-const dateLabel = (s?: string | null) => s ? new Date(s).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const dateLabel = (s?: string | null) => s ? new Date(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase() : '—';
+const wordsUnderThousand = (n: number): string => {
+  const ones = ['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','ELEVEN','TWELVE','THIRTEEN','FOURTEEN','FIFTEEN','SIXTEEN','SEVENTEEN','EIGHTEEN','NINETEEN'];
+  const tens = ['','','TWENTY','THIRTY','FORTY','FIFTY','SIXTY','SEVENTY','EIGHTY','NINETY'];
+  if (n < 20) return ones[n];
+  if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+  return ones[Math.floor(n / 100)] + ' HUNDRED' + (n % 100 ? ' ' + wordsUnderThousand(n % 100) : '');
+};
+const amountInWords = (value: number) => {
+  let n = Math.round(value);
+  if (!n) return 'ZERO KENYA SHILLINGS ONLY';
+  const parts: string[] = [];
+  for (const [size, name] of [[1000000000,'BILLION'],[1000000,'MILLION'],[1000,'THOUSAND'],[1,'']] as [number,string][]) {
+    const chunk = Math.floor(n / size);
+    if (chunk) { parts.push(wordsUnderThousand(chunk) + (name ? ' ' + name : '')); n %= size; }
+  }
+  return parts.join(' ') + ' KENYA SHILLINGS ONLY';
+};
 const field = 'w-full rounded-xl border border-white/10 bg-ink-950/70 px-3.5 py-3 text-sm text-white outline-none focus:border-accent-500/60 placeholder:text-gray-600';
 const label = 'mb-1.5 block text-xs font-semibold uppercase tracking-wider text-gray-400';
 
@@ -138,6 +155,14 @@ export default function Quotations() {
     setActiveQuote({ ...activeQuote, status }); await loadQuotes();
   };
 
+  const uploadStamp = (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 1024 * 1024) { setError('Choose a stamp image no larger than 1 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => setIssuer(x => ({ ...x, stampDataUrl: String(reader.result || '') }));
+    reader.readAsDataURL(file);
+  };
+
   const uploadSignature = (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith('image/') || file.size > 1024 * 1024) { setError('Choose an image file no larger than 1 MB.'); return; }
@@ -152,7 +177,41 @@ export default function Quotations() {
   const profileReady = Boolean(issuer.signatoryName.trim() && issuer.email.trim() && issuer.phone.trim());
 
   return <div className="space-y-7">
-    <style>{'@page { size: A4; margin: 14mm; } @media print { body { background: #fff !important; } body * { visibility: hidden !important; } #avelixa-quote-print, #avelixa-quote-print * { visibility: visible !important; } #avelixa-quote-print { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; } .no-print { display: none !important; } }'}</style>
+
+    <style>{`
+      @page{size:A4 portrait;margin:8mm}
+      .avelixa-quotation-sheet{background:#fff}
+      .quotation-frame{position:relative;isolation:isolate;border:1.5px solid #168b91;border-radius:5px;overflow:hidden;min-height:278mm;display:flex;flex-direction:column;background:#fff;color:#1b2733;font-family:Arial,Helvetica,sans-serif;font-size:10px;box-shadow:0 12px 36px rgba(17,43,56,.10)}
+      .quotation-frame:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,rgba(23,139,145,.04),transparent 34%),linear-gradient(315deg,rgba(197,157,83,.05),transparent 28%);pointer-events:none}
+      .quotation-company-head{min-height:112px;padding:17px 23px 13px;display:flex;align-items:center;gap:17px;border-bottom:2px solid #c49b54;background:linear-gradient(110deg,#f8fbfb,#fff 55%,#fbf8f1)}
+      .quotation-logo{width:92px;height:76px;object-fit:contain;flex-shrink:0}.quotation-company-copy{flex:1;text-align:center;min-width:0}
+      .quotation-company-name{color:#087f91;font-size:26px;font-weight:800;line-height:1.08;letter-spacing:.075em}.quotation-company-subtitle{color:#a17a37;font-size:9px;font-weight:700;letter-spacing:.23em;margin-top:6px}
+      .quotation-company-contact{color:#596873;font-size:8px;line-height:1.55;margin-top:7px;overflow-wrap:anywhere}
+      .quotation-title-bar{align-self:center;color:#087f91;font-size:17px;font-weight:800;letter-spacing:.19em;line-height:1.2;padding:8px 25px 7px;margin:13px 0 12px;border:1px solid #c49b54;border-radius:2px;background:#fff;box-shadow:0 3px 10px rgba(16,63,75,.06)}
+      .quotation-meta-grid{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:22px;padding:0 17px 14px;align-items:stretch}
+      .quotation-client-box,.quotation-number-box{border:1px solid #b9cbd0;border-radius:3px;overflow:hidden;background:#fff}
+      .quotation-client-box>div,.quotation-number-box>div{display:grid;grid-template-columns:67px minmax(0,1fr);min-height:31px;border-bottom:1px solid #d7e1e3}.quotation-number-box>div{grid-template-columns:100px minmax(0,1fr)}
+      .quotation-client-box>div:last-child,.quotation-number-box>div:last-child{border-bottom:0}
+      .quotation-client-box b,.quotation-number-box b{display:flex;align-items:center;padding:7px 9px;color:#60727b;font-size:8px;letter-spacing:.06em;border-right:1px solid #d7e1e3;background:#f2f7f7;white-space:nowrap}
+      .quotation-client-box span,.quotation-number-box span{display:flex;align-items:center;padding:7px 9px;color:#1d3039;font-size:9px;font-weight:700;overflow-wrap:anywhere}
+      .quotation-items-table{width:calc(100% - 34px);margin:0 17px;border-collapse:separate;border-spacing:0;table-layout:fixed;flex:1;border:1px solid #9fb9bd}
+      .quotation-items-table th,.quotation-items-table td{border-right:1px solid #c5d5d7;border-bottom:1px solid #c5d5d7;padding:9px 8px;font-size:9px}.quotation-items-table th:last-child,.quotation-items-table td:last-child{border-right:0}
+      .quotation-items-table th{text-align:center;color:#fff;background:#126f7b;font-size:8px;font-weight:800;letter-spacing:.055em;line-height:1.35}
+      .quotation-items-table td{height:34px;color:#253943;background:rgba(255,255,255,.94)}.quotation-items-table tbody tr:nth-child(even) td{background:#f4f8f8}
+      .quotation-items-table .text-right{text-align:right;font-variant-numeric:tabular-nums}.quotation-items-table .text-center{text-align:center}
+      .quotation-empty-row td{height:47px;background:rgba(255,255,255,.56)!important}.quotation-items-table tfoot td{height:39px;font-weight:800;color:#173a42;background:#edf5f4;border-bottom:0}
+      .quotation-amount-words{font-size:8px!important;font-style:italic;font-weight:600!important;color:#5c6e72!important}.quotation-grand-label{text-align:center;white-space:nowrap;color:#fff!important;background:#126f7b!important;letter-spacing:.04em}.quotation-grand-total{white-space:nowrap;color:#126f7b!important;font-size:11px!important}
+      .quotation-scope{margin:12px 17px 0;padding:10px 12px;font-size:9px;line-height:1.5;color:#41565e;border:1px solid #d7e1e3;border-left:3px solid #c49b54;background:#fbfcfc}
+      .quotation-bottom{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;padding:18px 17px 14px;align-items:stretch;min-height:145px}
+      .quotation-terms{border:1px solid #b9cbd0;border-radius:3px;padding:13px 14px;font-size:9px;line-height:1.65;color:#43565e;white-space:pre-wrap;background:#fbfcfc}
+      .quotation-terms>b{display:block;color:#126f7b;font-size:9px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid #d8e3e3}
+      .quotation-signature{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-size:10px;padding-top:10px;color:#263a41}.quotation-authorised{color:#52666d;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px}
+      .quotation-signature-image{max-height:42px;max-width:155px;object-fit:contain}.quotation-signature-line{width:155px;border-bottom:1px solid #70858a;margin:5px 0 7px}
+      .quotation-signature b{font-size:10px}.quotation-signature span{font-size:8px;color:#718087;margin-top:3px}.quotation-stamp{width:76px;height:76px;object-fit:contain;margin-top:7px}
+      .quotation-footer{margin:0 17px 13px;padding:10px 12px;border:1px solid #b9cbd0;border-radius:3px;text-align:center;font-size:8px;font-weight:600;letter-spacing:.04em;line-height:1.5;color:#526b70;background:#f3f8f7;overflow-wrap:anywhere}
+      @media print{body{background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}body *{visibility:hidden!important}#avelixa-quote-print,#avelixa-quote-print *{visibility:visible!important}#avelixa-quote-print{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}.quotation-frame{min-height:280mm;border-radius:0;box-shadow:none}.quotation-items-table{flex:1}.no-print{display:none!important}}
+      @media screen and (max-width:600px){.quotation-frame{font-size:8px}.quotation-company-head{gap:7px;padding:9px;min-height:82px}.quotation-logo{width:56px;height:52px}.quotation-company-name{font-size:17px}.quotation-company-subtitle{font-size:6px;letter-spacing:.12em}.quotation-company-contact{font-size:6px}.quotation-title-bar{font-size:13px;margin:9px 0}.quotation-meta-grid{grid-template-columns:minmax(0,1fr) 145px;gap:5px;padding:0 6px 8px}.quotation-client-box>div{grid-template-columns:39px minmax(0,1fr)}.quotation-number-box>div{grid-template-columns:72px minmax(0,1fr)}.quotation-client-box b,.quotation-number-box b,.quotation-client-box span,.quotation-number-box span{padding:5px 4px;font-size:7px}.quotation-items-table{width:calc(100% - 12px);margin:0 6px}.quotation-items-table th,.quotation-items-table td{padding:5px 3px;font-size:7px;overflow-wrap:anywhere}.quotation-bottom{gap:8px;padding:8px 6px}.quotation-terms{padding:7px;font-size:7px}.quotation-signature{font-size:8px}.quotation-footer{margin:0 6px 7px}}
+    `}</style>
     <div className="no-print flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><div className="text-xs font-bold uppercase tracking-[0.22em] text-accent-400">Owner & Admin workspace</div><h1 className="mt-2 text-3xl font-light text-white">Quotation Management</h1><p className="mt-2 max-w-2xl text-sm text-gray-400">Create consistent, branded client quotations. Avelixa’s logo and company details stay consistent while each project’s scope and pricing can change.</p></div>
       <div className="flex flex-wrap gap-2"><button onClick={() => setShowProfile(x => !x)} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm text-gray-200"><Settings2 className="h-4 w-4" /> Company profile</button><button onClick={() => { setShowForm(x => !x); setActiveQuote(null); }} className="inline-flex items-center gap-2 rounded-xl bg-accent-600 px-4 py-3 text-sm font-semibold text-white"><FilePlus2 className="h-4 w-4" /> New quotation</button></div>
@@ -165,6 +224,7 @@ export default function Quotations() {
       <div className="grid gap-4 md:grid-cols-2">
         {([['legalName','Registered business name'],['email','Business email'],['phone','Business phone / WhatsApp'],['website','Website'],['address','Business address'],['registrationNumber','Business registration number'],['kraPin','KRA PIN'],['signatoryName','Authorised signatory full name'],['signatoryTitle','Signatory position / title']] as [keyof Issuer,string][]).map(([key,title]) => <label key={key}><span className={label}>{title}</span><input className={field} value={issuer[key] as string} onChange={e => setIssuer(x => ({ ...x, [key]: e.target.value }))} placeholder={title} /></label>)}
         <label className="md:col-span-2"><span className={label}>Signature image (optional, PNG/JPG up to 1 MB)</span><input type="file" accept="image/*" onChange={e => uploadSignature(e.target.files?.[0])} className="w-full rounded-xl border border-white/10 bg-ink-950/70 p-3 text-sm text-gray-300" />{issuer.signatureDataUrl && <div className="mt-2 flex items-center gap-3"><img src={issuer.signatureDataUrl} alt="Saved signature" className="h-14 max-w-48 rounded bg-white p-2 object-contain" /><button onClick={() => setIssuer(x => ({ ...x, signatureDataUrl: '' }))} className="text-xs text-red-300">Remove</button></div>}</label>
+        <label className="md:col-span-2"><span className={label}>Company stamp / seal (optional, PNG/JPG up to 1 MB)</span><input type="file" accept="image/*" onChange={e => uploadStamp(e.target.files?.[0])} className="w-full rounded-xl border border-white/10 bg-ink-950/70 p-3 text-sm text-gray-300" />{issuer.stampDataUrl && <div className="mt-2 flex items-center gap-3"><img src={issuer.stampDataUrl} alt="Saved company stamp" className="h-16 w-16 rounded bg-white p-1 object-contain" /><button type="button" onClick={() => setIssuer(x => ({ ...x, stampDataUrl: '' }))} className="text-xs text-red-300">Remove stamp</button></div>}</label>
         <label className="md:col-span-2"><span className={label}>Default payment terms</span><textarea rows={2} className={field} value={issuer.defaultPaymentTerms} onChange={e => setIssuer(x => ({ ...x, defaultPaymentTerms: e.target.value }))} placeholder="Your standard deposit and balance arrangement." /></label>
         <label className="md:col-span-2"><span className={label}>Standard terms and conditions</span><textarea rows={4} className={field} value={issuer.defaultTerms} onChange={e => setIssuer(x => ({ ...x, defaultTerms: e.target.value }))} placeholder="Terms to appear on every quotation." /></label>
         <label><span className={label}>Default validity (days)</span><input type="number" min="1" max="90" className={field} value={issuer.validityDays} onChange={e => setIssuer(x => ({ ...x, validityDays: Math.max(1, Number(e.target.value) || 14) }))} /></label>
@@ -206,15 +266,60 @@ export default function Quotations() {
 
     {activeQuote && <section className="space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3"><button onClick={() => setActiveQuote(null)} className="text-sm text-gray-400 hover:text-white">← Back to history</button><div className="flex flex-wrap gap-2"><button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-accent-600 px-4 py-3 text-sm font-semibold text-white"><Download className="h-4 w-4" /> Download / Print PDF</button>{activeQuote.status === 'draft' && <button onClick={() => void changeStatus('sent')} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-gray-200"><Check className="mr-1 inline h-4 w-4" /> Mark sent</button>}{activeQuote.status === 'sent' && <><button onClick={() => void changeStatus('accepted')} className="rounded-xl border border-emerald-500/30 px-3 py-3 text-sm text-emerald-300">Mark accepted</button><button onClick={() => void changeStatus('rejected')} className="rounded-xl border border-red-500/30 px-3 py-3 text-sm text-red-300">Mark rejected</button></>}</div></div>
-      <article id="avelixa-quote-print" className="mx-auto max-w-[850px] rounded-sm bg-white p-7 text-slate-800 shadow-2xl md:p-12">
-        <div className="flex flex-col gap-5 border-b-2 border-slate-800 pb-6 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-4"><img src="/logo.avif" alt="Avelixa logo" className="h-16 w-16 object-contain" /><div><div className="text-2xl font-bold tracking-tight text-slate-900">AVELIXA</div><div className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-700">Website & Digital Solutions</div>{issuerForPrint.legalName && <div className="mt-1 text-xs text-slate-500">{issuerForPrint.legalName}</div>}</div></div><div className="sm:text-right"><div className="text-3xl font-light tracking-[0.12em] text-slate-900">QUOTATION</div><div className="mt-2 text-sm font-semibold">{activeQuote.quote_number}</div><div className="mt-1 text-xs text-slate-500">Issued {dateLabel(activeQuote.created_at)}</div><div className="mt-1 text-xs text-slate-500">Valid until {dateLabel(activeQuote.valid_until)}</div></div></div>
-        <div className="grid gap-6 border-b border-slate-200 py-6 sm:grid-cols-2"><div><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Prepared for</div><div className="mt-2 text-lg font-semibold">{activeQuote.client_name || 'Client'}</div>{activeQuote.client_contact_name && <div className="mt-1 text-sm text-slate-600">{activeQuote.client_contact_name}</div>}{activeQuote.client_email && <div className="mt-1 text-sm text-slate-600">{activeQuote.client_email}</div>}{activeQuote.client_phone && <div className="mt-1 text-sm text-slate-600">{activeQuote.client_phone}</div>}</div><div className="sm:text-right"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Project</div><div className="mt-2 text-lg font-semibold">{activeQuote.title}</div>{activeQuote.project_timeline && <div className="mt-1 text-sm text-slate-600">Timeline: {activeQuote.project_timeline}</div>}</div></div>
-        {activeQuote.description && <div className="border-b border-slate-200 py-5"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Scope of work & deliverables</div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{activeQuote.description}</p></div>}
-        <div className="py-6"><table className="w-full text-left text-sm"><thead><tr className="border-b-2 border-slate-800 text-[10px] uppercase tracking-wider text-slate-500"><th className="py-3 pr-3">Description</th><th className="px-2 py-3 text-right">Qty</th><th className="px-2 py-3 text-right">Unit price</th><th className="py-3 pl-2 text-right">Amount</th></tr></thead><tbody>{lineItems.map((item, i) => <tr key={i} className="border-b border-slate-100"><td className="py-3 pr-3">{item.description}<div className="mt-1 text-[10px] uppercase text-slate-400">{String(item.billing_type || 'one_time').replace('_', ' ')}</div></td><td className="px-2 py-3 text-right">{item.quantity}</td><td className="px-2 py-3 text-right">{money(item.unit_price)}</td><td className="py-3 pl-2 text-right font-medium">{money(Number(item.quantity) * Number(item.unit_price))}</td></tr>)}</tbody></table><div className="ml-auto mt-5 max-w-xs space-y-2 text-sm"><div className="flex justify-between text-slate-600"><span>Subtotal</span><span>{money(activeQuote.subtotal)}</span></div>{Number(activeQuote.discount_amount) > 0 && <div className="flex justify-between text-slate-600"><span>Discount</span><span>− {money(activeQuote.discount_amount)}</span></div>}<div className="flex justify-between border-t-2 border-slate-800 pt-3 text-base font-bold"><span>Total (KES)</span><span>{money(activeQuote.total_amount)}</span></div></div></div>
-        {activeQuote.payment_terms && <div className="border-t border-slate-200 py-5"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Payment terms</div><p className="mt-2 whitespace-pre-wrap text-sm leading-6">{activeQuote.payment_terms}</p></div>}
-        {activeQuote.terms_and_conditions && <div className="border-t border-slate-200 py-5"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Terms & conditions</div><p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{activeQuote.terms_and_conditions}</p></div>}
-        <div className="mt-4 grid gap-8 border-t border-slate-200 pt-6 sm:grid-cols-2"><div className="text-xs leading-5 text-slate-600"><div className="font-bold text-slate-900">AVELIXA</div>{issuerForPrint.address && <div>{issuerForPrint.address}</div>}{issuerForPrint.email && <div>{issuerForPrint.email}</div>}{issuerForPrint.phone && <div>{issuerForPrint.phone}</div>}{issuerForPrint.website && <div>{issuerForPrint.website}</div>}{issuerForPrint.registrationNumber && <div>Reg. No: {issuerForPrint.registrationNumber}</div>}{issuerForPrint.kraPin && <div>KRA PIN: {issuerForPrint.kraPin}</div>}</div><div className="sm:text-right"><div className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">Authorised by</div>{issuerForPrint.signatureDataUrl && <img src={issuerForPrint.signatureDataUrl} alt="Authorised signature" className="ml-auto mt-2 h-14 max-w-48 object-contain" />}<div className="mt-7 border-b border-slate-400 sm:ml-auto sm:w-56"></div><div className="mt-2 text-sm font-semibold text-slate-900">{issuerForPrint.signatoryName || 'Authorised signatory'}</div><div className="text-xs text-slate-500">{issuerForPrint.signatoryTitle || 'For Avelixa'}</div><div className="mt-1 text-[10px] text-slate-400">Signature</div></div></div>
-        <div className="mt-8 border-t border-slate-200 pt-4 text-center text-[10px] uppercase tracking-[0.18em] text-slate-400">Thank you for considering Avelixa · {issuerForPrint.website || 'avelixa.co.ke'}</div>
+      <article id="avelixa-quote-print" className="avelixa-quotation-sheet mx-auto w-full max-w-[794px] bg-white p-3 text-slate-900 shadow-xl sm:p-5">
+        <div className="quotation-frame">
+          <header className="quotation-company-head">
+            <img src="/logo.avif" alt="Avelixa logo" className="quotation-logo" />
+            <div className="quotation-company-copy">
+              <div className="quotation-company-name">AVELIXA</div>
+              <div className="quotation-company-subtitle">WEBSITE &amp; DIGITAL SOLUTIONS</div>
+              <div className="quotation-company-contact">
+                {[issuerForPrint.address, issuerForPrint.phone, issuerForPrint.email, issuerForPrint.website].filter(Boolean).join('  ·  ')}
+              </div>
+              {(issuerForPrint.registrationNumber || issuerForPrint.kraPin) && <div className="quotation-company-contact">{[issuerForPrint.registrationNumber && 'Reg. No: ' + issuerForPrint.registrationNumber, issuerForPrint.kraPin && 'KRA PIN: ' + issuerForPrint.kraPin].filter(Boolean).join('  ·  ')}</div>}
+            </div>
+          </header>
+          <div className="quotation-title-bar">QUOTATION FORM</div>
+          <div className="quotation-meta-grid">
+            <div className="quotation-client-box">
+              <div><b>TO:</b><span>{activeQuote.client_name || 'CLIENT'}</span></div>
+              <div><b>ATTN:</b><span>{activeQuote.client_contact_name || '—'}</span></div>
+            </div>
+            <div className="quotation-number-box">
+              <div><b>Quotation No.:</b><span>{activeQuote.quote_number}</span></div>
+              <div><b>Date:</b><span>{dateLabel(activeQuote.created_at)}</span></div>
+            </div>
+          </div>
+          <table className="quotation-items-table">
+            <colgroup><col style={{width:'6%'}}/><col style={{width:'9%'}}/><col style={{width:'51%'}}/><col style={{width:'17%'}}/><col style={{width:'17%'}}/></colgroup>
+            <thead><tr><th>No.</th><th>QTY</th><th>PRODUCT DESCRIPTION</th><th>UNIT COST (KSH)</th><th>TOTAL COST (KSH)</th></tr></thead>
+            <tbody>
+              {lineItems.map((item,i)=><tr key={i}><td className="text-center">{i+1}.</td><td className="text-center">{item.quantity}</td><td>{item.description}</td><td className="text-right">{Number(item.unit_price).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td className="text-right">{(Number(item.quantity)*Number(item.unit_price)).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>)}
+              {Array.from({length:Math.max(0,5-lineItems.length)},(_,i)=><tr className="quotation-empty-row" key={'blank-'+i}><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>)}
+            </tbody>
+            <tfoot>
+              <tr><td colSpan={3} className="quotation-amount-words">{amountInWords(Number(activeQuote.total_amount))}</td><td className="quotation-grand-label">GRAND TOTAL</td><td className="text-right quotation-grand-total">{Number(activeQuote.total_amount).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>
+            </tfoot>
+          </table>
+          {activeQuote.description && <div className="quotation-scope"><b>PROJECT SCOPE:</b> {activeQuote.description}</div>}
+          <div className="quotation-bottom">
+            <section className="quotation-terms">
+              <b>Terms and Conditions</b>
+              <div>{activeQuote.terms_and_conditions || '• Quotation valid until ' + dateLabel(activeQuote.valid_until)}</div>
+              {activeQuote.payment_terms && <div><b>Payment:</b> {activeQuote.payment_terms}</div>}
+              {activeQuote.project_timeline && <div><b>Delivery:</b> {activeQuote.project_timeline}</div>}
+            </section>
+            <section className="quotation-signature">
+              <div className="quotation-authorised">Authorizing Signature</div>
+              {issuerForPrint.signatureDataUrl && <img src={issuerForPrint.signatureDataUrl} alt="Authorised signature" className="quotation-signature-image" />}
+              <div className="quotation-signature-line"></div>
+              <b>{issuerForPrint.signatoryName || 'Authorised Signatory'}</b>
+              <span>{issuerForPrint.signatoryTitle || 'Avelixa'}</span>
+              {issuerForPrint.stampDataUrl && <img src={issuerForPrint.stampDataUrl} alt="Company stamp" className="quotation-stamp" />}
+            </section>
+          </div>
+          <footer className="quotation-footer">{issuerForPrint.website || 'AVELIXA'}{issuerForPrint.email ? '  |  ' + issuerForPrint.email : ''}{issuerForPrint.phone ? '  |  ' + issuerForPrint.phone : ''}</footer>
+        </div>
       </article>
     </section>}
 
