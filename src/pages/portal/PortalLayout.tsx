@@ -30,6 +30,7 @@ const navItems: NavItem[] = [
   { name: 'Projects', path: '/portal/projects', icon: FolderKanban, roles: ['client', 'connector', 'operator', 'admin', 'owner'] },
   { name: 'Template Studio', path: '/portal/template-studio', icon: Sparkles, roles: ['client', 'connector', 'operator', 'admin', 'owner'] },
   { name: 'Invoices', path: '/portal/invoices', icon: ReceiptText, roles: ['client', 'admin', 'owner'] },
+  { name: 'Quotations', path: '/portal/quotations', icon: FileText, roles: ['admin', 'owner'] },
   { name: 'Documents', path: '/portal/documents', icon: FileText, roles: ['client', 'operator', 'admin', 'owner'] },
   { name: 'Messages', path: '/portal/messages', icon: MessageSquare, roles: ['client', 'connector', 'operator', 'admin', 'owner'] },
   { name: 'Activity', path: '/portal/activity', icon: BellRing, roles: ['client', 'connector', 'operator', 'admin', 'owner'] },
