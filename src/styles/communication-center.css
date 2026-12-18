@@ -1,0 +1,140 @@
+/* Avelixa communication centre — NexaTalk-inspired visual treatment */
+.avelixa-comms {
+  --comm-bg: #f0f2f5;
+  --comm-panel: #ffffff;
+  --comm-border: #e9edef;
+  --comm-text: #111b21;
+  --comm-muted: #667781;
+  --comm-green: #008069;
+  color: var(--comm-text) !important;
+  background: var(--comm-bg) !important;
+  border: 1px solid var(--comm-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(11, 20, 26, .08);
+}
+.avelixa-comms > div { background: var(--comm-bg) !important; }
+.avelixa-comms aside {
+  background: var(--comm-panel) !important;
+  border-color: var(--comm-border) !important;
+  color: var(--comm-text) !important;
+}
+.avelixa-comms aside > div:first-child {
+  background: #fff !important;
+  border-color: var(--comm-border) !important;
+}
+.avelixa-comms aside h2,
+.avelixa-comms aside span,
+.avelixa-comms aside p { color: var(--comm-text); }
+.avelixa-comms aside p,
+.avelixa-comms aside .text-gray-500 { color: var(--comm-muted) !important; }
+.avelixa-comms aside input {
+  color: var(--comm-text) !important;
+}
+.avelixa-comms aside button {
+  color: var(--comm-text) !important;
+}
+.avelixa-comms aside button:hover { background: #f0f2f5 !important; }
+.avelixa-comms aside button[class*="bg-accent-500"] {
+  background: #e7f8f3 !important;
+}
+.avelixa-comms aside button[class*="bg-accent-500"] span { color: #075e54 !important; }
+.avelixa-comms section {
+  background-color: #efeae2 !important;
+  color: var(--comm-text) !important;
+}
+.avelixa-comms section > div:first-child {
+  background: linear-gradient(135deg, rgba(239,234,226,.96), rgba(239,234,226,.88)) !important;
+}
+.avelixa-comms section header {
+  background: #f0f2f5 !important;
+  color: var(--comm-text) !important;
+  border-color: var(--comm-border) !important;
+}
+.avelixa-comms section header button,
+.avelixa-comms section header div { color: var(--comm-text) !important; }
+.avelixa-comms section header .text-gray-500 { color: var(--comm-muted) !important; }
+.avelixa-comms section > div[class*="border-b"] {
+  background: rgba(255,255,255,.94) !important;
+  border-color: var(--comm-border) !important;
+}
+.avelixa-comms section input {
+  color: var(--comm-text) !important;
+}
+.avelixa-comms section form {
+  background: #f0f2f5 !important;
+  border-color: var(--comm-border) !important;
+}
+.avelixa-comms section form input {
+  background: #fff !important;
+  border: 1px solid #e3e7e9 !important;
+  color: var(--comm-text) !important;
+}
+.avelixa-comms section form input::placeholder,
+.avelixa-comms input::placeholder { color: #8696a0 !important; }
+.avelixa-comms section form button {
+  background: #008069 !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+}
+.avelixa-comms section [class*="bg-accent-600"] {
+  background: #d9fdd3 !important;
+  color: #111b21 !important;
+  border-radius: 10px 10px 2px 10px !important;
+}
+.avelixa-comms section [class*="bg-ink-900"] {
+  background: #fff !important;
+  color: #111b21 !important;
+  border-radius: 10px 10px 10px 2px !important;
+}
+.avelixa-comms section [class*="bg-ink-950"] {
+  background: #fff !important;
+  color: #111b21 !important;
+}
+.avelixa-comms section .text-gray-300,
+.avelixa-comms section .text-gray-400,
+.avelixa-comms section .text-gray-500 { color: var(--comm-muted) !important; }
+.avelixa-comms [class*="border-white/"] { border-color: var(--comm-border) !important; }
+.avelixa-comms [class*="bg-red-950"] { background: #fff1f0 !important; color: #b42318 !important; }
+.avelixa-comms [class*="bg-emerald-950"] { background: #e7f8f3 !important; color: #075e54 !important; }
+@media (max-width: 767px) {
+  .avelixa-comms {
+    margin-left: -0.25rem;
+    margin-right: -0.25rem;
+    border-radius: 10px !important;
+    min-height: calc(100dvh - 10rem) !important;
+  }
+  .avelixa-comms > div { height: calc(100dvh - 10rem) !important; min-height: 560px !important; }
+  .avelixa-comms aside { width: 100% !important; }
+}
+
+
+/* NexaTalk-style multiline message composer */
+.avelixa-comms section form {
+  align-items: flex-end !important;
+}
+.avelixa-comms section form textarea {
+  display: block;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 160px;
+  resize: none;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.25rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  color: var(--comm-text) !important;
+}
+.avelixa-comms section form textarea::placeholder {
+  color: var(--comm-muted) !important;
+}
+
+/* Full NexaTalk-style emoji picker and composer controls */
+.avelixa-comms section form { gap: .4rem !important; }
+.avelixa-comms section form > button[type="button"] { background: transparent !important; color: #667781 !important; border-radius: 999px !important; padding: .55rem !important; }
+.avelixa-comms section form > button[type="button"]:hover { background: #e9edef !important; }
+.avelixa-comms section form textarea { background: #fff !important; border: 1px solid #e3e7e9 !important; border-radius: 1.4rem !important; min-height: 42px !important; max-height: 160px !important; }
+.avelixa-comms emoji-picker { display: block; max-width: 100%; }
+.avelixa-comms section form > button[type="submit"] { flex: 0 0 auto; }
+@media (max-width: 480px) { .avelixa-comms section form { gap: .25rem !important; padding: .55rem !important; } .avelixa-comms section form > button[type="button"] { padding: .45rem !important; } }
