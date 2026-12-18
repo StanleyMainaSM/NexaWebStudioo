@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, Download, FilePlus2, FileText, Loader2, Plus, Save, Settings2, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../lib/auth';
@@ -97,7 +97,7 @@ export default function Quotations() {
     setActiveQuote({ ...(data as Quote), quote_items: (rows || []) as LineItem[] });
   };
 
-  const createQuote = async (event: React.FormEvent) => {
+  const createQuote = async (event: FormEvent) => {
     event.preventDefault(); setSaving(true); setError(''); setMessage('');
     try {
       const valid = items.filter(x => x.description.trim() && Number(x.quantity) > 0 && Number(x.unit_price) >= 0);
