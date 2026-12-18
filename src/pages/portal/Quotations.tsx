@@ -179,38 +179,46 @@ export default function Quotations() {
   return <div className="space-y-7">
 
     <style>{`
-      @page{size:A4 portrait;margin:8mm}
-      .avelixa-quotation-sheet{background:#fff}
-      .quotation-frame{position:relative;isolation:isolate;border:1.5px solid #168b91;border-radius:5px;overflow:hidden;min-height:278mm;display:flex;flex-direction:column;background:#fff;color:#1b2733;font-family:Arial,Helvetica,sans-serif;font-size:10px;box-shadow:0 12px 36px rgba(17,43,56,.10)}
-      .quotation-frame:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(135deg,rgba(23,139,145,.04),transparent 34%),linear-gradient(315deg,rgba(197,157,83,.05),transparent 28%);pointer-events:none}
-      .quotation-company-head{min-height:112px;padding:17px 23px 13px;display:flex;align-items:center;gap:17px;border-bottom:2px solid #c49b54;background:linear-gradient(110deg,#f8fbfb,#fff 55%,#fbf8f1)}
-      .quotation-logo{width:92px;height:76px;object-fit:contain;flex-shrink:0}.quotation-company-copy{flex:1;text-align:center;min-width:0}
-      .quotation-company-name{color:#087f91;font-size:26px;font-weight:800;line-height:1.08;letter-spacing:.075em}.quotation-company-subtitle{color:#a17a37;font-size:9px;font-weight:700;letter-spacing:.23em;margin-top:6px}
-      .quotation-company-contact{color:#596873;font-size:8px;line-height:1.55;margin-top:7px;overflow-wrap:anywhere}
-      .quotation-title-bar{align-self:center;color:#087f91;font-size:17px;font-weight:800;letter-spacing:.19em;line-height:1.2;padding:8px 25px 7px;margin:13px 0 12px;border:1px solid #c49b54;border-radius:2px;background:#fff;box-shadow:0 3px 10px rgba(16,63,75,.06)}
-      .quotation-meta-grid{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:22px;padding:0 17px 14px;align-items:stretch}
-      .quotation-client-box,.quotation-number-box{border:1px solid #b9cbd0;border-radius:3px;overflow:hidden;background:#fff}
-      .quotation-client-box>div,.quotation-number-box>div{display:grid;grid-template-columns:67px minmax(0,1fr);min-height:31px;border-bottom:1px solid #d7e1e3}.quotation-number-box>div{grid-template-columns:100px minmax(0,1fr)}
-      .quotation-client-box>div:last-child,.quotation-number-box>div:last-child{border-bottom:0}
-      .quotation-client-box b,.quotation-number-box b{display:flex;align-items:center;padding:7px 9px;color:#60727b;font-size:8px;letter-spacing:.06em;border-right:1px solid #d7e1e3;background:#f2f7f7;white-space:nowrap}
-      .quotation-client-box span,.quotation-number-box span{display:flex;align-items:center;padding:7px 9px;color:#1d3039;font-size:9px;font-weight:700;overflow-wrap:anywhere}
-      .quotation-items-table{width:calc(100% - 34px);margin:0 17px;border-collapse:separate;border-spacing:0;table-layout:fixed;flex:1;border:1px solid #9fb9bd}
-      .quotation-items-table th,.quotation-items-table td{border-right:1px solid #c5d5d7;border-bottom:1px solid #c5d5d7;padding:9px 8px;font-size:9px}.quotation-items-table th:last-child,.quotation-items-table td:last-child{border-right:0}
-      .quotation-items-table th{text-align:center;color:#fff;background:#126f7b;font-size:8px;font-weight:800;letter-spacing:.055em;line-height:1.35}
-      .quotation-items-table td{height:34px;color:#253943;background:rgba(255,255,255,.94)}.quotation-items-table tbody tr:nth-child(even) td{background:#f4f8f8}
-      .quotation-items-table .text-right{text-align:right;font-variant-numeric:tabular-nums}.quotation-items-table .text-center{text-align:center}
-      .quotation-empty-row td{height:47px;background:rgba(255,255,255,.56)!important}.quotation-items-table tfoot td{height:39px;font-weight:800;color:#173a42;background:#edf5f4;border-bottom:0}
-      .quotation-amount-words{font-size:8px!important;font-style:italic;font-weight:600!important;color:#5c6e72!important}.quotation-grand-label{text-align:center;white-space:nowrap;color:#fff!important;background:#126f7b!important;letter-spacing:.04em}.quotation-grand-total{white-space:nowrap;color:#126f7b!important;font-size:11px!important}
-      .quotation-scope{margin:12px 17px 0;padding:10px 12px;font-size:9px;line-height:1.5;color:#41565e;border:1px solid #d7e1e3;border-left:3px solid #c49b54;background:#fbfcfc}
-      .quotation-bottom{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;padding:18px 17px 14px;align-items:stretch;min-height:145px}
-      .quotation-terms{border:1px solid #b9cbd0;border-radius:3px;padding:13px 14px;font-size:9px;line-height:1.65;color:#43565e;white-space:pre-wrap;background:#fbfcfc}
-      .quotation-terms>b{display:block;color:#126f7b;font-size:9px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid #d8e3e3}
-      .quotation-signature{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-size:10px;padding-top:10px;color:#263a41}.quotation-authorised{color:#52666d;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px}
-      .quotation-signature-image{max-height:42px;max-width:155px;object-fit:contain}.quotation-signature-line{width:155px;border-bottom:1px solid #70858a;margin:5px 0 7px}
-      .quotation-signature b{font-size:10px}.quotation-signature span{font-size:8px;color:#718087;margin-top:3px}.quotation-stamp{width:76px;height:76px;object-fit:contain;margin-top:7px}
-      .quotation-footer{margin:0 17px 13px;padding:10px 12px;border:1px solid #b9cbd0;border-radius:3px;text-align:center;font-size:8px;font-weight:600;letter-spacing:.04em;line-height:1.5;color:#526b70;background:#f3f8f7;overflow-wrap:anywhere}
-      @media print{body{background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}body *{visibility:hidden!important}#avelixa-quote-print,#avelixa-quote-print *{visibility:visible!important}#avelixa-quote-print{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}.quotation-frame{min-height:280mm;border-radius:0;box-shadow:none}.quotation-items-table{flex:1}.no-print{display:none!important}}
-      @media screen and (max-width:600px){.quotation-frame{font-size:8px}.quotation-company-head{gap:7px;padding:9px;min-height:82px}.quotation-logo{width:56px;height:52px}.quotation-company-name{font-size:17px}.quotation-company-subtitle{font-size:6px;letter-spacing:.12em}.quotation-company-contact{font-size:6px}.quotation-title-bar{font-size:13px;margin:9px 0}.quotation-meta-grid{grid-template-columns:minmax(0,1fr) 145px;gap:5px;padding:0 6px 8px}.quotation-client-box>div{grid-template-columns:39px minmax(0,1fr)}.quotation-number-box>div{grid-template-columns:72px minmax(0,1fr)}.quotation-client-box b,.quotation-number-box b,.quotation-client-box span,.quotation-number-box span{padding:5px 4px;font-size:7px}.quotation-items-table{width:calc(100% - 12px);margin:0 6px}.quotation-items-table th,.quotation-items-table td{padding:5px 3px;font-size:7px;overflow-wrap:anywhere}.quotation-bottom{gap:8px;padding:8px 6px}.quotation-terms{padding:7px;font-size:7px}.quotation-signature{font-size:8px}.quotation-footer{margin:0 6px 7px}}
+@page{size:A4 portrait;margin:0}
+.avelixa-quotation-sheet{background:#fff}
+.quotation-frame{width:210mm;max-width:100%;min-height:297mm;margin:0 auto;background:#fff;color:#111827;font-family:Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.12)}
+.quotation-company-head{min-height:55mm;padding:10mm 12mm 8mm;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:8mm;background:#071329;color:#fff;border-bottom:2mm solid #0877ed}
+.quotation-brand{display:flex;align-items:center;gap:4mm;min-width:0}.quotation-logo{width:29mm;height:25mm;object-fit:contain;flex-shrink:0}.quotation-brand-copy{min-width:0}
+.quotation-company-name{color:#fff;font-size:30pt;font-weight:500;line-height:1;letter-spacing:-.04em}.quotation-company-subtitle{color:#c5d1e2;font-size:11pt;margin-top:7mm;white-space:nowrap}
+.quotation-head-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;color:#c4cede;font-size:11pt;line-height:1.35}.quotation-head-right strong{color:#fff;font-size:25pt;line-height:1.15;margin-bottom:2mm}
+.quotation-title-bar,.quotation-company-contact{display:none}
+.quotation-meta-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:6mm;margin:8mm 10mm 7mm;align-items:stretch}
+.quotation-client-box,.quotation-number-box{border:1px solid #8c9aa8;background:#fff;min-height:30mm}
+.quotation-client-box:before,.quotation-number-box:before{display:block;padding:4mm 5mm 1mm;color:#1671c7;font-size:11pt;font-weight:800;letter-spacing:.035em}
+.quotation-client-box:before{content:"QUOTATION TO"}.quotation-number-box:before{content:"DETAILS"}
+.quotation-client-box>div,.quotation-number-box>div{display:grid;grid-template-columns:18mm minmax(0,1fr);align-items:center;min-height:10mm;padding:0 5mm}.quotation-number-box>div{grid-template-columns:16mm minmax(0,1fr)}
+.quotation-client-box b,.quotation-number-box b{color:#111827;font-size:11pt;font-weight:400}
+.quotation-client-box span,.quotation-number-box span{display:block;color:#111827;font-size:11pt;font-weight:500;min-width:0;overflow-wrap:anywhere;border-bottom:1px solid #8b969e;min-height:7mm;padding:0 1mm 1mm}
+.quotation-items-table{width:calc(100% - 20mm);margin:0 10mm;border-collapse:collapse;table-layout:fixed;flex:1}
+.quotation-items-table th,.quotation-items-table td{border:1px solid #8997a2;padding:4mm 3mm;font-size:11pt}
+.quotation-items-table th{height:12mm;text-align:left;color:#fff;background:#071329;font-size:11pt;font-weight:800}
+.quotation-items-table th:nth-child(1),.quotation-items-table th:nth-child(2){text-align:center}
+.quotation-items-table td{height:14mm;color:#4b5563;background:#fff;font-size:12pt}
+.quotation-items-table tbody tr:nth-child(even) td{background:#fff}
+.quotation-items-table .text-right{text-align:right;font-variant-numeric:tabular-nums}.quotation-items-table .text-center{text-align:center}
+.quotation-empty-row td{height:14mm;background:#fff!important}
+.quotation-items-table tfoot td{height:15mm;font-weight:800;color:#111827;background:#fff}
+.quotation-amount-words{font-size:8pt!important;font-style:italic;font-weight:500!important;color:#68727c!important}
+.quotation-grand-label{text-align:center;white-space:nowrap;color:#111827!important;background:#fff!important;font-size:11pt!important}
+.quotation-grand-total{white-space:nowrap;color:#111827!important;font-size:12pt!important}
+.quotation-scope{margin:5mm 10mm 0;padding:4mm;border:1px solid #8997a2;color:#334155;font-size:9pt}
+.quotation-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:8mm 10mm 0;align-items:stretch;min-height:54mm}
+.quotation-terms,.quotation-signature{border:1px solid #8997a2;padding:5mm;background:#fff;color:#111827;min-height:54mm}
+.quotation-terms{font-size:11pt;line-height:1.75;white-space:pre-wrap}
+.quotation-terms>b,.quotation-signature .quotation-authorised{display:block;color:#111827;font-size:13pt;font-weight:800;letter-spacing:0;text-transform:none;margin:0 0 2mm;padding:0;border:0}
+.quotation-signature{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;font-size:11pt;padding-top:5mm}
+.quotation-signature-image{max-height:22mm;max-width:38mm;object-fit:contain;margin-top:5mm}
+.quotation-signature-line{width:45mm;border-bottom:1px dashed #64748b;margin:1mm 0 2mm}
+.quotation-signature b{font-size:11pt;font-weight:500}.quotation-signature span{font-size:10pt;color:#6b7280;margin-top:1mm}
+.quotation-stamp{position:absolute;right:4mm;bottom:3mm;width:34mm;height:34mm;object-fit:contain}
+.quotation-footer{margin-top:auto;min-height:12mm;padding:3mm 8mm;background:#071329;color:#e2e8f0;text-align:center;font-size:12pt;display:flex;align-items:center;justify-content:center}
+@media print{html,body{margin:0!important;padding:0!important;background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}body *{visibility:hidden!important}#avelixa-quote-print,#avelixa-quote-print *{visibility:visible!important}#avelixa-quote-print{position:absolute!important;left:0!important;top:0!important;width:210mm!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}.quotation-frame{width:210mm;min-height:297mm;max-width:none;box-shadow:none;break-inside:avoid}.no-print{display:none!important}}
+@media screen and (max-width:700px){.quotation-frame{width:100%;min-height:0}.quotation-company-head{padding:6mm;gap:4mm}.quotation-logo{width:17mm;height:17mm}.quotation-company-name{font-size:19pt}.quotation-company-subtitle{font-size:7pt;margin-top:3mm}.quotation-head-right{font-size:7pt}.quotation-head-right strong{font-size:16pt}.quotation-meta-grid{gap:3mm;margin:5mm}.quotation-client-box,.quotation-number-box{min-height:25mm}.quotation-client-box:before,.quotation-number-box:before{font-size:8pt;padding:2mm 3mm 0}.quotation-client-box>div,.quotation-number-box>div{grid-template-columns:12mm minmax(0,1fr);padding:0 3mm;min-height:8mm}.quotation-number-box>div{grid-template-columns:13mm minmax(0,1fr)}.quotation-client-box b,.quotation-number-box b,.quotation-client-box span,.quotation-number-box span{font-size:7pt}.quotation-items-table{width:calc(100% - 10mm);margin:0 5mm}.quotation-items-table th,.quotation-items-table td{font-size:7pt;padding:2mm 1mm}.quotation-items-table th{height:9mm}.quotation-items-table td,.quotation-empty-row td{height:10mm}.quotation-bottom{gap:3mm;margin:5mm;min-height:42mm}.quotation-terms,.quotation-signature{padding:3mm;min-height:42mm;font-size:7pt}.quotation-terms>b,.quotation-signature .quotation-authorised{font-size:9pt}.quotation-signature b,.quotation-signature span{font-size:7pt}.quotation-stamp{width:23mm;height:23mm}.quotation-footer{font-size:8pt;min-height:10mm}}
     `}</style>
     <div className="no-print flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div><div className="text-xs font-bold uppercase tracking-[0.22em] text-accent-400">Owner & Admin workspace</div><h1 className="mt-2 text-3xl font-light text-white">Quotation Management</h1><p className="mt-2 max-w-2xl text-sm text-gray-400">Create consistent, branded client quotations. Avelixa’s logo and company details stay consistent while each project’s scope and pricing can change.</p></div>
