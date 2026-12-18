@@ -155,6 +155,14 @@ export default function Quotations() {
     setActiveQuote({ ...activeQuote, status }); await loadQuotes();
   };
 
+  const uploadStamp = (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 1024 * 1024) { setError('Choose a stamp image no larger than 1 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => setIssuer(x => ({ ...x, stampDataUrl: String(reader.result || '') }));
+    reader.readAsDataURL(file);
+  };
+
   const uploadSignature = (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith('image/') || file.size > 1024 * 1024) { setError('Choose an image file no larger than 1 MB.'); return; }
@@ -242,6 +250,7 @@ export default function Quotations() {
       <div className="grid gap-4 md:grid-cols-2">
         {([['legalName','Registered business name'],['email','Business email'],['phone','Business phone / WhatsApp'],['website','Website'],['address','Business address'],['registrationNumber','Business registration number'],['kraPin','KRA PIN'],['signatoryName','Authorised signatory full name'],['signatoryTitle','Signatory position / title']] as [keyof Issuer,string][]).map(([key,title]) => <label key={key}><span className={label}>{title}</span><input className={field} value={issuer[key] as string} onChange={e => setIssuer(x => ({ ...x, [key]: e.target.value }))} placeholder={title} /></label>)}
         <label className="md:col-span-2"><span className={label}>Signature image (optional, PNG/JPG up to 1 MB)</span><input type="file" accept="image/*" onChange={e => uploadSignature(e.target.files?.[0])} className="w-full rounded-xl border border-white/10 bg-ink-950/70 p-3 text-sm text-gray-300" />{issuer.signatureDataUrl && <div className="mt-2 flex items-center gap-3"><img src={issuer.signatureDataUrl} alt="Saved signature" className="h-14 max-w-48 rounded bg-white p-2 object-contain" /><button onClick={() => setIssuer(x => ({ ...x, signatureDataUrl: '' }))} className="text-xs text-red-300">Remove</button></div>}</label>
+        <label className="md:col-span-2"><span className={label}>Company stamp / seal (optional, PNG/JPG up to 1 MB)</span><input type="file" accept="image/*" onChange={e => uploadStamp(e.target.files?.[0])} className="w-full rounded-xl border border-white/10 bg-ink-950/70 p-3 text-sm text-gray-300" />{issuer.stampDataUrl && <div className="mt-2 flex items-center gap-3"><img src={issuer.stampDataUrl} alt="Saved company stamp" className="h-16 w-16 rounded bg-white p-1 object-contain" /><button type="button" onClick={() => setIssuer(x => ({ ...x, stampDataUrl: '' }))} className="text-xs text-red-300">Remove stamp</button></div>}</label>
         <label className="md:col-span-2"><span className={label}>Default payment terms</span><textarea rows={2} className={field} value={issuer.defaultPaymentTerms} onChange={e => setIssuer(x => ({ ...x, defaultPaymentTerms: e.target.value }))} placeholder="Your standard deposit and balance arrangement." /></label>
         <label className="md:col-span-2"><span className={label}>Standard terms and conditions</span><textarea rows={4} className={field} value={issuer.defaultTerms} onChange={e => setIssuer(x => ({ ...x, defaultTerms: e.target.value }))} placeholder="Terms to appear on every quotation." /></label>
         <label><span className={label}>Default validity (days)</span><input type="number" min="1" max="90" className={field} value={issuer.validityDays} onChange={e => setIssuer(x => ({ ...x, validityDays: Math.max(1, Number(e.target.value) || 14) }))} /></label>
