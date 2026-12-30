@@ -94,9 +94,9 @@ const SEO_PAGES: Record<string, PageSeo> = {
   },
 
   '/connector-apply': {
-    title: 'Apply to Become an Avelixa Connector in Kenya | Avelixa',
+    title: 'Apply for Avelixa Connector Opportunities in Kenya | Avelixa',
     description:
-      'Register for Avelixa’s independent Connector referral programme. Introduce businesses seeking websites and digital solutions and earn commission on eligible successful projects.',
+      'Apply to join Avelixa as an independent business Connector in Kenya. Refer businesses, support business development through qualified introductions, and earn commission on eligible successful projects. This is not salaried employment.',
     path: '/connector-apply',
   },
 };
