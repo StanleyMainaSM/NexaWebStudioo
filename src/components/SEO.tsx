@@ -17,17 +17,38 @@ type PageSeo = {
 
 const SEO_PAGES: Record<string, PageSeo> = {
   '/': {
-    title: 'Avelixa — Web Design & Development in Kenya',
+    title: 'Website Design & Development in Kenya | Avelixa',
     description:
-      'Avelixa builds modern, high-converting websites for businesses in Kenya. Get a professional website designed to attract customers, build trust, and grow your business online.',
+      'Avelixa designs and develops professional, mobile-friendly business websites, online stores and custom digital systems in Kenya. Explore services, projects and pricing.',
     path: '/',
   },
 
   '/services': {
-    title: 'Web Design & Development Services in Kenya | Avelixa',
+    title: 'Website Design & Development Services in Kenya | Avelixa',
     description:
-      'Explore Avelixa web design, web development, UI/UX, responsive design, SEO, e-commerce, and website performance services for businesses in Kenya.',
+      'Explore Avelixa services: business website design, custom web development, e-commerce stores, responsive UI/UX, search optimisation and website performance in Kenya.',
     path: '/services',
+  },
+
+  '/website-design-kenya': {
+    title: 'Website Design in Kenya for Businesses | Avelixa',
+    description:
+      'Get a professional, mobile-friendly business website in Kenya. Avelixa creates custom websites that explain your services, build customer trust and generate enquiries.',
+    path: '/website-design-kenya',
+  },
+
+  '/ecommerce-website-development-kenya': {
+    title: 'E-commerce Website Development in Kenya | Avelixa',
+    description:
+      'Launch an online store with Avelixa. Explore e-commerce website development in Kenya, product catalogues, responsive shopping experiences and customer enquiry flows.',
+    path: '/ecommerce-website-development-kenya',
+  },
+
+  '/business-systems-kenya': {
+    title: 'Custom Business Systems & Web Applications in Kenya | Avelixa',
+    description:
+      'Avelixa builds custom web applications, client portals and business management systems in Kenya to help organisations manage enquiries, workflows and operations online.',
+    path: '/business-systems-kenya',
   },
 
   '/work': {
@@ -192,6 +213,7 @@ export default function SEO() {
       removeStructuredData('website');
       removeStructuredData('organization');
       removeStructuredData('services');
+      removeStructuredData('service');
       removeStructuredData('reviews');
 
       return;
@@ -386,6 +408,27 @@ export default function SEO() {
       });
     } else {
       removeStructuredData('services');
+    }
+
+    const serviceNames: Record<string, string> = {
+      '/website-design-kenya': 'Business website design and development',
+      '/ecommerce-website-development-kenya': 'E-commerce website development',
+      '/business-systems-kenya': 'Custom business systems and web applications',
+    };
+
+    if (serviceNames[location.pathname]) {
+      setStructuredData('service', {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: serviceNames[location.pathname],
+        serviceType: serviceNames[location.pathname],
+        description: page.description,
+        provider: { '@id': `${SITE_URL}/#organization` },
+        areaServed: { '@type': 'Country', name: 'Kenya' },
+        url: canonicalUrl,
+      });
+    } else {
+      removeStructuredData('service');
     }
 
     /*
