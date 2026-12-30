@@ -95,7 +95,6 @@ export default function Preview() {
             {isExporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             Export JSON
           </button>
-        </div>
           <button onClick={() => setShowMobileEditor(true)} className="flex lg:hidden items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-2 text-xs font-bold text-white"><Settings2 className="h-4 w-4" /> Edit</button>
         </div>
       </header>
