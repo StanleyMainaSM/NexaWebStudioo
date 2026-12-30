@@ -47,6 +47,10 @@ const portalFeatures = [
 
 const faqs = [
   {
+    question: 'Is this a salaried job or employment position?',
+    answer: 'No. The Avelixa Connector programme is an independent, commission-based referral opportunity, not salaried employment. There is no fixed salary. Connectors may earn 20% commission on eligible successful projects under the programme terms.',
+  },
+  {
     question: 'What is an Avelixa Connector?',
     answer: 'An Avelixa Connector identifies businesses that could benefit from Avelixa services and introduces qualified opportunities through the Connector system.',
   },
@@ -112,8 +116,11 @@ export default function Connectors() {
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-light tracking-[-0.04em] leading-[0.98] mb-7">
                 Turn your network into <span className="text-gradient font-medium">opportunity.</span>
               </h1>
-              <p className="text-lg sm:text-xl text-gray-400 max-w-2xl leading-relaxed mb-9">
-                Become an Avelixa Connector. Find businesses that need better websites, introduce them to Avelixa, and earn a <span className="text-white font-semibold">20% commission</span> on eligible successful projects.
+              <p className="text-lg sm:text-xl text-gray-400 max-w-2xl leading-relaxed mb-5">
+                Explore an independent Connector opportunity in Kenya. Build business connections, identify companies that need better websites or digital systems, introduce them to Avelixa, and earn a <span className="text-white font-semibold">20% commission</span> on eligible successful projects.
+              </p>
+              <p className="text-sm text-gray-500 max-w-2xl leading-relaxed mb-9">
+                This is a flexible, commission-based business referral opportunity for people interested in sales, networking and business development. It is not a salaried job and does not offer a fixed salary.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mb-10">
                 <Link to="/connector-apply" className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-zinc-100 text-black hover:bg-accent-400 transition-colors uppercase tracking-widest text-xs font-bold">
