@@ -75,7 +75,13 @@ export default function Pricing() {
         setError('Our package pricing is temporarily unavailable. Please contact Avelixa for a current quote.');
         setPackages([]);
       } else {
-        setPackages((data || []) as WebsitePackage[]);
+        const tierOrder: Record<string, number> = { basic: 0, standard: 1, custom: 2 };
+        const orderedPackages = [...((data || []) as WebsitePackage[])].sort((a, b) => {
+          const aRank = tierOrder[a.name.trim().toLowerCase()] ?? 99;
+          const bRank = tierOrder[b.name.trim().toLowerCase()] ?? 99;
+          return aRank - bRank || a.name.localeCompare(b.name);
+        });
+        setPackages(orderedPackages);
       }
 
       setLoading(false);
@@ -154,7 +160,7 @@ export default function Pricing() {
           <div className="grid md:grid-cols-3 gap-6">
             {packages.map((pkg, i) => {
               const features = normalizeFeatures(pkg.features);
-              const highlighted = i === 1;
+              const highlighted = pkg.name.trim().toLowerCase() === 'basic';
               const price = formatPrice(pkg);
 
               return (
