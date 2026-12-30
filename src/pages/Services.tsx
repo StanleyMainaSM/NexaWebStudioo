@@ -53,6 +53,27 @@ export default function Services() {
           ))}
         </div>
 
+        <section className="mt-16" aria-labelledby="specialist-services-heading" data-reveal>
+          <div className="max-w-3xl mb-8">
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent-400 mb-3">Explore specialist services</p>
+            <h2 id="specialist-services-heading" className="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">Find the right digital solution for your business</h2>
+            <p className="mt-4 text-gray-400 leading-relaxed">Explore dedicated information about our business website design, online store development and custom business systems.</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              ['/website-design-kenya', 'Business website design', 'Professional, mobile-friendly websites for businesses in Kenya.'],
+              ['/ecommerce-website-development-kenya', 'E-commerce development', 'Online stores and product experiences for Kenyan businesses.'],
+              ['/business-systems-kenya', 'Custom business systems', 'Web applications, client portals and management workflows.'],
+            ].map(([href, title, description]) => (
+              <Link key={href} to={href} className="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform">
+                <h3 className="font-display font-semibold text-lg text-white mb-2">{title}</h3>
+                <p className="text-sm text-gray-400 leading-relaxed">{description}</p>
+                <span className="mt-4 inline-flex items-center gap-2 text-sm text-accent-400">Explore service <ArrowUpRight className="w-4 h-4" /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <div className="mt-14 text-center" data-reveal>
           <p className="text-gray-400 mb-5">Ready to build a website for your business?</p>
           <div className="flex flex-wrap justify-center gap-4">
