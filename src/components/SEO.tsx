@@ -65,10 +65,17 @@ const SEO_PAGES: Record<string, PageSeo> = {
     path: '/contact',
   },
 
-  '/connector-apply': {
-    title: 'Become an Avelixa Connector | Earn Through Referrals',
+  '/connectors': {
+    title: 'Avelixa Connector Programme | Referral Opportunity in Kenya',
     description:
-      'Apply to become an Avelixa Connector and refer businesses that need professional websites and digital solutions.',
+      'Discover Avelixa’s Connector programme in Kenya. Refer businesses seeking websites and digital solutions and earn 20% commission on eligible successful projects. Apply online.',
+    path: '/connectors',
+  },
+
+  '/connector-apply': {
+    title: 'Apply to Become an Avelixa Connector in Kenya | Avelixa',
+    description:
+      'Register for Avelixa’s independent Connector referral programme. Introduce businesses seeking websites and digital solutions and earn commission on eligible successful projects.',
     path: '/connector-apply',
   },
 };
