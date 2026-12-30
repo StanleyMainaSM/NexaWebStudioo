@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { TemplateRenderer } from '../components/template-engine/TemplateRenderer';
 import EditorSidebar from '../components/editor/EditorSidebar';
-import { Monitor, Tablet, Smartphone, Download, RefreshCw, ChevronLeft, Heart, Wand2 } from 'lucide-react';
+import { Monitor, Tablet, Smartphone, Download, RefreshCw, ChevronLeft, Heart, Wand2, Settings2, X } from 'lucide-react';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 
@@ -12,6 +12,7 @@ export default function Preview() {
   const { currentTemplate, toggleFavorite, favorites, creationProjectId } = useAppStore();
   const [viewport, setViewport] = useState<Viewport>('desktop');
   const [isExporting, setIsExporting] = useState(false);
+  const [showMobileEditor, setShowMobileEditor] = useState(false);
 
   if (!currentTemplate) {
     return (
@@ -37,7 +38,7 @@ export default function Preview() {
 
   const getViewportWidth = () => {
     switch (viewport) {
-      case 'mobile': return 'w-[375px]';
+      case 'mobile': return 'w-full max-w-[375px]';
       case 'tablet': return 'w-[768px]';
       case 'desktop': return 'w-full';
     }
@@ -61,16 +62,16 @@ export default function Preview() {
   return (
     <div className="flex h-screen flex-col bg-slate-100 overflow-hidden font-sans">
       {/* Top Toolbar */}
-      <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6 shrink-0 shadow-sm z-10">
-        <div className="flex items-center gap-6">
+      <header className="flex min-h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-6 py-2 shrink-0 shadow-sm z-10">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-6">
           <button onClick={() => navigate(-1)} className="flex items-center text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors">
             <ChevronLeft className="mr-1 h-5 w-5" /> Back
           </button>
           <div className="h-6 w-px bg-slate-200" />
-          <span className="text-base font-bold text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg">{currentTemplate.name}</span>
+          <span className="truncate max-w-[110px] sm:max-w-none text-sm sm:text-base font-bold text-slate-900 bg-slate-100 px-2 sm:px-3 py-1.5 rounded-lg">{currentTemplate.name}</span>
         </div>
         
-        <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 border border-slate-200 shadow-inner">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 rounded-xl bg-slate-100 p-1 border border-slate-200 shadow-inner">
           <button onClick={() => setViewport('desktop')} className={`rounded-lg p-2 transition-all ${viewport === 'desktop' ? 'bg-white shadow-sm text-brand-600' : 'text-slate-500 hover:text-slate-900'}`}>
             <Monitor className="h-5 w-5" />
           </button>
@@ -82,26 +83,28 @@ export default function Preview() {
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <button 
             onClick={() => toggleFavorite(currentTemplate.id)}
-            className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-all ${isFavorite ? 'border-red-200 bg-red-50 text-red-600 ring-1 ring-red-100' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
+            className={`hidden sm:flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-all ${isFavorite ? 'border-red-200 bg-red-50 text-red-600 ring-1 ring-red-100' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}
           >
             <Heart className={`h-4 w-4 ${isFavorite ? 'fill-red-600' : ''}`} /> {isFavorite ? 'Saved' : 'Save'}
           </button>
-          {creationProjectId && <button onClick={() => navigate('/portal/creation-studio/' + creationProjectId)} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50">Open Avelixa Editor</button>}
-          <button onClick={handleExport} disabled={isExporting} className="flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2 text-sm font-bold text-white transition-all hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-500/20 disabled:opacity-50">
+          {creationProjectId && <button onClick={() => navigate('/portal/creation-studio/' + creationProjectId)} className="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50">Open Avelixa Editor</button>}
+          <button onClick={handleExport} disabled={isExporting} className="hidden sm:flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2 text-sm font-bold text-white transition-all hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-500/20 disabled:opacity-50">
             {isExporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             Export JSON
           </button>
         </div>
+          <button onClick={() => setShowMobileEditor(true)} className="flex lg:hidden items-center gap-1 rounded-lg bg-brand-600 px-2.5 py-2 text-xs font-bold text-white"><Settings2 className="h-4 w-4" /> Edit</button>
+        </div>
       </header>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 overflow-hidden relative">
+      <div className="flex min-h-0 flex-1 overflow-hidden relative">
         
         {/* Canvas Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center bg-[#e2e8f0] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+        <div className="min-w-0 flex-1 overflow-y-auto p-2 sm:p-8 flex justify-center bg-[#e2e8f0] bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
           <div 
             className={`transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${getViewportWidth()} bg-white shadow-2xl overflow-hidden ring-1 ring-slate-900/5 ${viewport !== 'desktop' ? 'rounded-[2rem] my-4 max-h-full border-8 border-slate-900' : ''}`} 
             style={{ minHeight: viewport === 'desktop' ? '100%' : 'auto' }}
@@ -118,7 +121,8 @@ export default function Preview() {
         </div>
 
         {/* Editor Sidebar */}
-        <EditorSidebar />
+        <div className="hidden lg:block h-full shrink-0"><EditorSidebar /></div>
+        {showMobileEditor && <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 lg:hidden" onClick={() => setShowMobileEditor(false)}><div className="relative h-full w-full max-w-sm" onClick={(event) => event.stopPropagation()}><button onClick={() => setShowMobileEditor(false)} aria-label="Close editor" className="absolute right-3 top-3 z-30 rounded-lg bg-slate-100 p-2 text-slate-700 shadow"><X className="h-5 w-5" /></button><EditorSidebar /></div></div>}
 
       </div>
     </div>
